@@ -456,6 +456,11 @@
     <string name="gamepad_action_next_chapter">Next chapter</string>
     <string name="gamepad_action_previous_chapter">Previous chapter</string>
     <string name="pref_dual_screen">Dual screen</string>
+    <string name="pref_screen_rotation_override">Override forced landscape</string>
+    <string name="screen_rotation_override_off">Off</string>
+    <string name="screen_rotation_override_top_screen_left">Portrait, top screen on the left</string>
+    <string name="screen_rotation_override_top_screen_right">Portrait, top screen on the right</string>
+    <string name="screen_rotation_override_permission">Allow Mihon Duo to modify system settings, so it can turn the screen while you read</string>
     <string name="pref_dual_screen_summary">On a second display, like the AYN Thor\'s bottom screen, show the page after the current one. Paged reading modes only</string>
     <string name="pref_read_with_tapping_inverted">Invert tap zones</string>
     <string name="tapping_inverted_none">None</string>

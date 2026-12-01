@@ -7,11 +7,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.ui.reader.SystemRotationOverride
 import eu.kanade.tachiyomi.ui.reader.setting.GamepadAction
 import eu.kanade.tachiyomi.ui.reader.setting.GamepadButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.setting.ScreenRotationOverride
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
@@ -81,6 +83,7 @@ data object SettingsReaderScreen : SearchableSettings {
 
     @Composable
     private fun getDisplayGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
+        val context = LocalContext.current
         val fullscreen by readerPreferences.fullscreen.collectAsState()
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
@@ -90,6 +93,17 @@ data object SettingsReaderScreen : SearchableSettings {
                     entries = ReaderOrientation.entries.drop(1)
                         .associate { it.flagValue to stringResource(it.stringRes) },
                     title = stringResource(MR.strings.pref_rotation_type),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.screenRotationOverride,
+                    entries = ScreenRotationOverride.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_screen_rotation_override),
+                    onValueChanged = { value ->
+                        if (value != ScreenRotationOverride.OFF && !SystemRotationOverride.canWrite(context)) {
+                            context.startActivity(SystemRotationOverride.permissionIntent(context))
+                        }
+                        true
+                    },
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.readerTheme,

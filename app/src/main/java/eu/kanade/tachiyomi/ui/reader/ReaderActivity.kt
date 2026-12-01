@@ -155,6 +155,10 @@ class ReaderActivity : BaseActivity() {
 
     private val windowInsetsController by lazy { WindowInsetsControllerCompat(window, window.decorView) }
 
+    private val systemRotationOverride by lazy { SystemRotationOverride(this, readerPreferences) }
+
+    private var hasAskedForRotationPermission = false
+
     private val gamepadInput = GamepadInput(
         isEnabled = { viewer != null && settingsViewModel.general.value.gamepadEnabled },
         actionOf = { settingsViewModel.general.value.gamepadActions.getValue(it) },
@@ -423,6 +427,21 @@ class ReaderActivity : BaseActivity() {
     override fun onPause() {
         viewModel.saveHistory()
         super.onPause()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!systemRotationOverride.apply() && !hasAskedForRotationPermission) {
+            hasAskedForRotationPermission = true
+            toast(MR.strings.screen_rotation_override_permission)
+            startActivityOrToast(SystemRotationOverride.permissionIntent(this))
+        }
+    }
+
+    override fun onStop() {
+        // The override's own rotation recreates the reader, which mustn't undo it.
+        if (!isChangingConfigurations) systemRotationOverride.restore()
+        super.onStop()
     }
 
     /**

@@ -190,6 +190,21 @@ class ReaderPreferences(
 
     val dualScreen: Preference<Boolean> = preferenceStore.getBoolean("reader_dual_screen", true)
 
+    val screenRotationOverride: Preference<ScreenRotationOverride> = preferenceStore.getEnum(
+        "reader_screen_rotation_override",
+        ScreenRotationOverride.OFF,
+    )
+
+    val savedAccelerometerRotation: Preference<Int> = preferenceStore.getInt(
+        Preference.appStateKey("reader_saved_accelerometer_rotation"),
+        0,
+    )
+
+    val savedUserRotation: Preference<Int> = preferenceStore.getInt(
+        Preference.appStateKey("reader_saved_user_rotation"),
+        -1,
+    )
+
     val navigationModePager: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_pager", 0)
 
     val navigationModeWebtoon: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_webtoon", 0)
