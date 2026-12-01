@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -49,3 +49,16 @@ jobs:
         with:
           name: mihon-duo-arm64-v8a-${{ github.sha }}
           path: app/build/outputs/apk/release/app-arm64-v8a-release.apk
+
+      # A release per build, so the newest APK is always at /releases/latest, ready to open on the device itself.
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk mihon-duo.apk
+          gh release create "build-${{ github.run_number }}" mihon-duo.apk \
+            --target "${{ github.sha }}" \
+            --title "Mihon Duo build ${{ github.run_number }}" \
+            --notes "Built from ${{ github.sha }}." \
+            --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
