@@ -182,10 +182,11 @@ class ReaderPreferences(
 
     val readWithGamepad: Preference<Boolean> = preferenceStore.getBoolean("reader_gamepad", true)
 
-    fun gamepadAction(button: GamepadButton): Preference<GamepadAction> = preferenceStore.getEnum(
-        "reader_gamepad_${button.name.lowercase()}",
-        button.defaultAction,
-    )
+    private val gamepadActions = GamepadButton.entries.associateWith { button ->
+        preferenceStore.getEnum("reader_gamepad_${button.name.lowercase()}", button.defaultAction)
+    }
+
+    fun gamepadAction(button: GamepadButton): Preference<GamepadAction> = gamepadActions.getValue(button)
 
     val dualScreen: Preference<Boolean> = preferenceStore.getBoolean("reader_dual_screen", true)
 
