@@ -17,6 +17,9 @@ import androidx.core.view.children
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -210,6 +213,11 @@ private class PagePresentation(
     init {
         // Gamepad and key input must keep going to the reader, even after a touch on this display.
         window?.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        // The loading, error and transition views are Compose, which finds these from its window, and a window on
+        // another display doesn't get the activity's.
+        content.setViewTreeLifecycleOwner(viewer.activity)
+        content.setViewTreeSavedStateRegistryOwner(viewer.activity)
+        content.setViewTreeViewModelStoreOwner(viewer.activity)
         setContentView(content)
         window?.let { window ->
             WindowCompat.setDecorFitsSystemWindows(window, false)
