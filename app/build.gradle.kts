@@ -38,7 +38,8 @@ android {
         applicationId = "app.mihon.duo"
 
         versionCode = 39
-        versionName = "0.21.3"
+        // Mihon Duo's own version, which the release build is given, so Obtainium matches it to the release.
+        versionName = System.getenv("DUO_VERSION") ?: "0.21.3"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")

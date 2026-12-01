@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# Builds wait their turn, so two pushes close together don't pick the same version.
+concurrency:
+  group: build-mihon-duo
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build APK
@@ -29,6 +34,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # The major and minor version come from .github/duo-version, and each release bumps the patch: v1.0.0, v1.0.1...
+      - name: Pick version
+        id: version
+        run: |
+          base=$(tr -d '[:space:]' < .github/duo-version)
+          last=$(gh release list --limit 1000 --json tagName --jq '.[].tagName' \
+            | grep -E "^v${base//./\\.}\.[0-9]+$" | sed -E 's/.*\.//' | sort -n | tail -1 || true)
+          echo "name=$base.$(( ${last:--1} + 1 ))" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       # Without a key of your own every build is signed with a new throwaway one, so it can't update the last
       # install. It comes from the SIGNING_KEY, KEY_STORE_PASSWORD, ALIAS and KEY_PASSWORD repository secrets.
       - name: Decode signing keystore
@@ -43,6 +59,7 @@ jobs:
       - name: Build app
         run: ./gradlew assembleRelease
         env:
+          DUO_VERSION: ${{ steps.version.outputs.name }}
           storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
           keyAlias: ${{ secrets.ALIAS }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
@@ -57,12 +74,12 @@ jobs:
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         run: |
-          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           cp app/build/outputs/apk/release/app-arm64-v8a-release.apk mihon-duo.apk
-          gh release create "$version-duo.${{ github.run_number }}" mihon-duo.apk \
+          gh release create "v$VERSION" mihon-duo.apk \
             --target "${{ github.sha }}" \
-            --title "Mihon Duo $version build ${{ github.run_number }}" \
+            --title "Mihon Duo v$VERSION" \
             --notes "Built from ${{ github.sha }}." \
             --latest
         env:
+          VERSION: ${{ steps.version.outputs.name }}
           GH_TOKEN: ${{ github.token }}
