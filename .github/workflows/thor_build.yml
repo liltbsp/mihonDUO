@@ -1,6 +1,9 @@
 name: Build Mihon Duo
 on:
   push:
+    paths-ignore:
+      - '**.md'
+      - '.github/assets/**'
   workflow_dispatch:
 
 permissions:
