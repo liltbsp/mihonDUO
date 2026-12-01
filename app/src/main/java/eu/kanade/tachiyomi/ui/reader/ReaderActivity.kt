@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -152,6 +153,18 @@ class ReaderActivity : BaseActivity() {
     private val navigationOverlayState = ReaderNavigationOverlayState()
 
     private val windowInsetsController by lazy { WindowInsetsControllerCompat(window, window.decorView) }
+
+    private val shoulderButtons = ShoulderButtons(
+        isEnabled = { viewer != null && settingsViewModel.general.value.shoulderButtonsEnabled },
+        onPress = { isLeft ->
+            // By default the left buttons go forward: they're at the bottom with the AYN Thor's top screen on the left.
+            if (isLeft != settingsViewModel.general.value.shoulderButtonsInverted) {
+                viewer?.moveForward()
+            } else {
+                viewer?.moveBackward()
+            }
+        },
+    )
 
     private var isLoadingViewer by mutableStateOf(false)
 
@@ -476,6 +489,16 @@ class ReaderActivity : BaseActivity() {
                 )
             }
         }
+    }
+
+    // Here rather than in Compose, so the buttons work whatever has focus in the reader.
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        return shoulderButtons.onKeyEvent(event) || super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        shoulderButtons.onMotionEvent(ev)
+        return super.dispatchGenericMotionEvent(ev)
     }
 
     /**

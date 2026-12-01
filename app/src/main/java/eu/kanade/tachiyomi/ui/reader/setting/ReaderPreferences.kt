@@ -180,6 +180,15 @@ class ReaderPreferences(
         false,
     )
 
+    val readWithShoulderButtons: Preference<Boolean> = preferenceStore.getBoolean("reader_shoulder_buttons", true)
+
+    val readWithShoulderButtonsInverted: Preference<Boolean> = preferenceStore.getBoolean(
+        "reader_shoulder_buttons_inverted",
+        false,
+    )
+
+    val dualScreen: Preference<Boolean> = preferenceStore.getBoolean("reader_dual_screen", true)
+
     val navigationModePager: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_pager", 0)
 
     val navigationModeWebtoon: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_webtoon", 0)

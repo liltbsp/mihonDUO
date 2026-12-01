@@ -15,6 +15,9 @@ data class GeneralSettings(
     val doubleTapAnimDuration: Int,
     val volumeKeysEnabled: Boolean,
     val volumeKeysInverted: Boolean,
+    val shoulderButtonsEnabled: Boolean,
+    val shoulderButtonsInverted: Boolean,
+    val dualScreen: Boolean,
     val alwaysShowChapterTransition: Boolean,
     val navigationOverlayOnStart: Boolean,
 ) {

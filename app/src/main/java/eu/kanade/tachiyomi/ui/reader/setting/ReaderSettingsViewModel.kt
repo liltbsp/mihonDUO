@@ -78,6 +78,9 @@ class ReaderSettingsViewModel(
         preferences.doubleTapAnimSpeed,
         preferences.readWithVolumeKeys,
         preferences.readWithVolumeKeysInverted,
+        preferences.readWithShoulderButtons,
+        preferences.readWithShoulderButtonsInverted,
+        preferences.dualScreen,
         preferences.alwaysShowChapterTransition,
         preferences.showNavigationOverlayOnStart,
     ) {
@@ -93,6 +96,9 @@ class ReaderSettingsViewModel(
             doubleTapAnimDuration = doubleTapAnimSpeed.get(),
             volumeKeysEnabled = readWithVolumeKeys.get(),
             volumeKeysInverted = readWithVolumeKeysInverted.get(),
+            shoulderButtonsEnabled = readWithShoulderButtons.get(),
+            shoulderButtonsInverted = readWithShoulderButtonsInverted.get(),
+            dualScreen = dualScreen.get(),
             alwaysShowChapterTransition = alwaysShowChapterTransition.get(),
             navigationOverlayOnStart = showNavigationOverlayOnStart.get(),
         )

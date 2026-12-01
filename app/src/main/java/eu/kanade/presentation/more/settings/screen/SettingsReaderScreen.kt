@@ -112,6 +112,11 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_keep_screen_on),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.dualScreen,
+                    title = stringResource(MR.strings.pref_dual_screen),
+                    subtitle = stringResource(MR.strings.pref_dual_screen_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.showPageNumber,
                     title = stringResource(MR.strings.pref_show_page_number),
                 ),
@@ -379,6 +384,8 @@ data object SettingsReaderScreen : SearchableSettings {
     private fun getNavigationGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val readWithVolumeKeysPref = readerPreferences.readWithVolumeKeys
         val readWithVolumeKeys by readWithVolumeKeysPref.collectAsState()
+        val readWithShoulderButtonsPref = readerPreferences.readWithShoulderButtons
+        val readWithShoulderButtons by readWithShoulderButtonsPref.collectAsState()
 
         val verticalNavigator by readerPreferences.verticalNavigator.collectAsState()
 
@@ -393,6 +400,16 @@ data object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.readWithVolumeKeysInverted,
                     title = stringResource(MR.strings.pref_read_with_volume_keys_inverted),
                     visible = readWithVolumeKeys,
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readWithShoulderButtonsPref,
+                    title = stringResource(MR.strings.pref_read_with_shoulder_buttons),
+                    subtitle = stringResource(MR.strings.pref_read_with_shoulder_buttons_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.readWithShoulderButtonsInverted,
+                    title = stringResource(MR.strings.pref_read_with_shoulder_buttons_inverted),
+                    visible = readWithShoulderButtons,
                 ),
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = readerPreferences.verticalNavigator,

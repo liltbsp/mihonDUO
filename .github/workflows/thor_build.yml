@@ -1,0 +1,51 @@
+name: Build Mihon Duo
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Without a key of your own every build is signed with a new throwaway one, so it can't update the last
+      # install. It comes from the SIGNING_KEY, KEY_STORE_PASSWORD, ALIAS and KEY_PASSWORD repository secrets.
+      - name: Decode signing keystore
+        if: env.HAS_SIGNING_KEY == 'true'
+        run: |
+          echo "$SIGNING_KEY" | base64 -d > "${{ runner.temp }}/duo.keystore"
+          echo "MIHON_GITHUB_RELEASE=true" >> "$GITHUB_ENV"
+          echo "storeFile=${{ runner.temp }}/duo.keystore" >> "$GITHUB_ENV"
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+
+      - name: Build app
+        run: ./gradlew assembleRelease
+        env:
+          storePassword: ${{ secrets.KEY_STORE_PASSWORD }}
+          keyAlias: ${{ secrets.ALIAS }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mihon-duo-arm64-v8a-${{ github.sha }}
+          path: app/build/outputs/apk/release/app-arm64-v8a-release.apk

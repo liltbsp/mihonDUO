@@ -93,12 +93,25 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         getPageHolder(page)?.onPageSelected(forward)
     }
 
+    private val dualScreen = PagerDualScreen(this) {
+        // Keeps the next spread ready, as a page turn moves two pages.
+        pager.offscreenPageLimit = if (isDualScreen) 2 else 1
+        updateDualScreen()
+    }
+
+    /**
+     * Whether a second display shows a page next to the pager's, so page turns move a spread of two pages.
+     */
+    private val isDualScreen: Boolean
+        get() = dualScreen.isShowing
+
     private val pagerListener = object : ViewPager.SimpleOnPageChangeListener() {
         override fun onPageSelected(position: Int) {
             if (!activity.isScrollingThroughPages) {
                 activity.hideMenu()
             }
             tracker.onPageChange(position)
+            updateDualScreen()
         }
 
         override fun onPageScrollStateChanged(state: Int) {
@@ -141,6 +154,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             if (old != null && old.theme != new.theme) {
                 refreshAdapter()
             }
+            dualScreen.theme = new.theme
+            dualScreen.isEnabled = new.dualScreen
         }
         settingsViewModel.simplePaged.collectChanges(scope) { old, new ->
             if (old != null) {
@@ -160,6 +175,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     override fun destroy() {
         super.destroy()
         scope.cancel()
+        dualScreen.destroy()
     }
 
     /**
@@ -179,6 +195,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             pageColorFilter = pageFilter
             // The pager keeps every page it holds as a child.
             pager.children.filterIsInstance<PagerPageHolder>().forEach { it.pageColorFilter = pageFilter }
+            dualScreen.pageColorFilter = pageFilter
         }
         AndroidView(
             factory = { context -> DisallowInterceptBarrier(context).apply { addView(pager) } },
@@ -224,6 +241,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         pager.addOnPageChangeListener(pagerListener)
         // Manually call onPageChange to update the UI
         tracker.onPageChange(pager.currentItem)
+        updateDualScreen()
     }
 
     /**
@@ -237,6 +255,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             // manually call onPageChange since ViewPager listener is not triggered in this case
             if (currentPosition == position) {
                 tracker.onPageChange(position)
+                updateDualScreen()
             }
         } else {
             logcat { "Page $page not found in adapter" }
@@ -252,8 +271,25 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
 
     override fun moveBackward() = if (isReversed) moveRight() else moveLeft()
 
+    private val pageStep: Int
+        get() = if (isDualScreen) 2 else 1
+
     /**
-     * Moves to the page at the right.
+     * Shows the item next to the current one on the second display, remade when [reload].
+     */
+    private fun updateDualScreen(reload: Boolean = false) {
+        val offset = dualScreen.offset ?: return
+        val item = adapter.items.getOrNull(pager.currentItem + offset)
+        val isChanged = dualScreen.setItem(item, reload)
+        val isAhead = offset == if (isReversed) -1 else 1
+        // A chapter's last page can stay on the second display, so the pager never selects it to mark it read.
+        if (isChanged && isAhead && item is ReaderPage && item.index == item.chapter.pages?.lastIndex) {
+            activity.onPageSelected(item)
+        }
+    }
+
+    /**
+     * Moves to the page at the right, or the spread at the right with a second display.
      */
     private fun moveRight() {
         if (pager.currentItem != adapter.count - 1) {
@@ -261,13 +297,16 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             if (holder != null && paged.navigateToPan && holder.canPanRight()) {
                 holder.panRight()
             } else {
-                pager.setCurrentItem(pager.currentItem + 1, general.usePageTransitions)
+                pager.setCurrentItem(
+                    (pager.currentItem + pageStep).coerceAtMost(adapter.count - 1),
+                    general.usePageTransitions,
+                )
             }
         }
     }
 
     /**
-     * Moves to the page at the left.
+     * Moves to the page at the left, or the spread at the left with a second display.
      */
     private fun moveLeft() {
         if (pager.currentItem != 0) {
@@ -275,7 +314,10 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             if (holder != null && paged.navigateToPan && holder.canPanLeft()) {
                 holder.panLeft()
             } else {
-                pager.setCurrentItem(pager.currentItem - 1, general.usePageTransitions)
+                pager.setCurrentItem(
+                    (pager.currentItem - pageStep).coerceAtLeast(0),
+                    general.usePageTransitions,
+                )
             }
         }
     }
@@ -289,17 +331,20 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         adapter.refresh()
         pager.adapter = adapter
         pager.setCurrentItem(currentItem, false)
+        updateDualScreen(reload = true)
     }
 
     fun onPageSplit(currentPage: ReaderPage, newPage: InsertPage) {
         activity.runOnUiThread {
             // Need to insert on UI thread else images will go blank
             adapter.onPageSplit(currentPage, newPage)
+            updateDualScreen()
         }
     }
 
     private fun cleanupPageSplit() {
         adapter.cleanupPageSplit()
+        updateDualScreen()
     }
 }
 

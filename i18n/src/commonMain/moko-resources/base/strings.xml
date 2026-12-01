@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Mihon</string>
+    <string name="app_name" translatable="false">Mihon Duo</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>
@@ -446,6 +446,11 @@
     <string name="pref_reader_navigation">Navigation</string>
     <string name="pref_read_with_volume_keys">Volume keys</string>
     <string name="pref_read_with_volume_keys_inverted">Invert volume keys</string>
+    <string name="pref_read_with_shoulder_buttons">Shoulder buttons and triggers</string>
+    <string name="pref_read_with_shoulder_buttons_summary">L1/L2 go forward and R1/R2 go back</string>
+    <string name="pref_read_with_shoulder_buttons_inverted">Invert shoulder buttons and triggers</string>
+    <string name="pref_dual_screen">Dual screen</string>
+    <string name="pref_dual_screen_summary">On a second display, like the AYN Thor\'s bottom screen, show the page after the current one. Paged reading modes only</string>
     <string name="pref_read_with_tapping_inverted">Invert tap zones</string>
     <string name="tapping_inverted_none">None</string>
     <string name="tapping_inverted_horizontal">Horizontal</string>
