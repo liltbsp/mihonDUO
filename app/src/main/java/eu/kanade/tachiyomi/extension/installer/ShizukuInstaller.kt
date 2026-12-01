@@ -41,7 +41,7 @@ class ShizukuInstaller(private val service: Service) : Installer(service) {
             .processNameSuffix("shizuku_service")
             .debuggable(BuildConfig.DEBUG)
             .daemon(false)
-            .version(2)
+            .version(3)
     }
 
     private val connection = object : ServiceConnection {

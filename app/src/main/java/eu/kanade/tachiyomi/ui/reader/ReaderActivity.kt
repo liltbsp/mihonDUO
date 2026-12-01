@@ -155,9 +155,7 @@ class ReaderActivity : BaseActivity() {
 
     private val windowInsetsController by lazy { WindowInsetsControllerCompat(window, window.decorView) }
 
-    private val systemRotationOverride by lazy { SystemRotationOverride(this, readerPreferences) }
-
-    private var hasAskedForRotationPermission = false
+    private var hasToldShizukuUnavailable = false
 
     private val gamepadInput = GamepadInput(
         isEnabled = { viewer != null && settingsViewModel.general.value.gamepadEnabled },
@@ -431,16 +429,17 @@ class ReaderActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (!systemRotationOverride.apply() && !hasAskedForRotationPermission) {
-            hasAskedForRotationPermission = true
-            toast(MR.strings.screen_rotation_override_permission)
-            startActivityOrToast(SystemRotationOverride.permissionIntent(this))
+        ForceLandscapeOverride.start(this, readerPreferences) {
+            if (!hasToldShizukuUnavailable) {
+                hasToldShizukuUnavailable = true
+                toast(MR.strings.override_force_landscape_shizuku_unavailable)
+            }
         }
     }
 
     override fun onStop() {
-        // The override's own rotation recreates the reader, which mustn't undo it.
-        if (!isChangingConfigurations) systemRotationOverride.restore()
+        // Turning forced landscape off rotates and so recreates the reader, which mustn't turn it back on.
+        if (!isChangingConfigurations) ForceLandscapeOverride.stop(this, readerPreferences)
         super.onStop()
     }
 

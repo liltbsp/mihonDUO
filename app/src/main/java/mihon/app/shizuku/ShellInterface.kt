@@ -139,6 +139,18 @@ class ShellInterface : IShellInterface.Stub() {
         }
     }
 
+    // Through the settings command, which runs as the shell: apps can't change the system's private settings.
+    override fun getSystemSetting(name: String): String = settings("get", "system", name).trim()
+
+    override fun putSystemSetting(name: String, value: String) {
+        settings("put", "system", name, value)
+    }
+
+    private fun settings(vararg args: String): String {
+        val process = ProcessBuilder("settings", *args).redirectErrorStream(true).start()
+        return process.inputStream.bufferedReader().use { it.readText() }.also { process.waitFor() }
+    }
+
     override fun destroy() {
         exitProcess(0)
     }

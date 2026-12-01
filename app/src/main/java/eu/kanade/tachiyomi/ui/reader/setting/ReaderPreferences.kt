@@ -190,19 +190,17 @@ class ReaderPreferences(
 
     val dualScreen: Preference<Boolean> = preferenceStore.getBoolean("reader_dual_screen", true)
 
-    val screenRotationOverride: Preference<ScreenRotationOverride> = preferenceStore.getEnum(
-        "reader_screen_rotation_override",
-        ScreenRotationOverride.OFF,
+    val overrideForceLandscape: Preference<Boolean> = preferenceStore.getBoolean(
+        "reader_override_force_landscape",
+        false,
     )
 
-    val savedAccelerometerRotation: Preference<Int> = preferenceStore.getInt(
-        Preference.appStateKey("reader_saved_accelerometer_rotation"),
-        0,
-    )
-
-    val savedUserRotation: Preference<Int> = preferenceStore.getInt(
-        Preference.appStateKey("reader_saved_user_rotation"),
-        -1,
+    /**
+     * Forced landscape as it was before the reader turned it off, empty when it hasn't.
+     */
+    val savedForceLandscape: Preference<String> = preferenceStore.getString(
+        Preference.appStateKey("reader_saved_force_landscape"),
+        "",
     )
 
     val navigationModePager: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_pager", 0)
