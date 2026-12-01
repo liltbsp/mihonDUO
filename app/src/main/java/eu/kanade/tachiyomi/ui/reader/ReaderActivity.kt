@@ -89,6 +89,7 @@ import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.Success
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
+import eu.kanade.tachiyomi.ui.reader.setting.GamepadAction
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
@@ -154,14 +155,17 @@ class ReaderActivity : BaseActivity() {
 
     private val windowInsetsController by lazy { WindowInsetsControllerCompat(window, window.decorView) }
 
-    private val shoulderButtons = ShoulderButtons(
-        isEnabled = { viewer != null && settingsViewModel.general.value.shoulderButtonsEnabled },
-        onPress = { isLeft ->
-            // By default the left buttons go forward: they're at the bottom with the AYN Thor's top screen on the left.
-            if (isLeft != settingsViewModel.general.value.shoulderButtonsInverted) {
-                viewer?.moveForward()
-            } else {
-                viewer?.moveBackward()
+    private val gamepadInput = GamepadInput(
+        isEnabled = { viewer != null && settingsViewModel.general.value.gamepadEnabled },
+        actionOf = { settingsViewModel.general.value.gamepadActions.getValue(it) },
+        onAction = { action ->
+            when (action) {
+                GamepadAction.NONE -> {}
+                GamepadAction.NEXT_PAGE -> viewer?.moveForward()
+                GamepadAction.PREVIOUS_PAGE -> viewer?.moveBackward()
+                GamepadAction.MENU -> toggleMenu()
+                GamepadAction.NEXT_CHAPTER -> loadNextChapter()
+                GamepadAction.PREVIOUS_CHAPTER -> loadPreviousChapter()
             }
         },
     )
@@ -493,11 +497,11 @@ class ReaderActivity : BaseActivity() {
 
     // Here rather than in Compose, so the buttons work whatever has focus in the reader.
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        return shoulderButtons.onKeyEvent(event) || super.dispatchKeyEvent(event)
+        return gamepadInput.onKeyEvent(event) || super.dispatchKeyEvent(event)
     }
 
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
-        shoulderButtons.onMotionEvent(ev)
+        gamepadInput.onMotionEvent(ev)
         return super.dispatchGenericMotionEvent(ev)
     }
 

@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.ui.reader.setting.GamepadAction
+import eu.kanade.tachiyomi.ui.reader.setting.GamepadButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -72,6 +74,7 @@ data object SettingsReaderScreen : SearchableSettings {
             getPagedGroup(readerPreferences = readerPref),
             getWebtoonGroup(readerPreferences = readerPref),
             getNavigationGroup(readerPreferences = readerPref),
+            getGamepadGroup(readerPreferences = readerPref),
             getActionsGroup(readerPreferences = readerPref),
         )
     }
@@ -381,11 +384,35 @@ data object SettingsReaderScreen : SearchableSettings {
     }
 
     @Composable
+    private fun getGamepadGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
+        val readWithGamepadPref = readerPreferences.readWithGamepad
+        val readWithGamepad by readWithGamepadPref.collectAsState()
+        val buttonPrefs = remember { GamepadButton.entries.associateWith(readerPreferences::gamepadAction) }
+        val actions = GamepadAction.entries.associateWith { stringResource(it.titleRes) }
+
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.pref_category_gamepad),
+            preferenceItems = listOf<Preference.PreferenceItem<out Any, out Any>>(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readWithGamepadPref,
+                    title = stringResource(MR.strings.pref_read_with_gamepad),
+                    subtitle = stringResource(MR.strings.pref_read_with_gamepad_summary),
+                ),
+            ) + buttonPrefs.map { (button, preference) ->
+                Preference.PreferenceItem.ListPreference(
+                    preference = preference,
+                    entries = actions,
+                    title = button.label,
+                    visible = readWithGamepad,
+                )
+            },
+        )
+    }
+
+    @Composable
     private fun getNavigationGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val readWithVolumeKeysPref = readerPreferences.readWithVolumeKeys
         val readWithVolumeKeys by readWithVolumeKeysPref.collectAsState()
-        val readWithShoulderButtonsPref = readerPreferences.readWithShoulderButtons
-        val readWithShoulderButtons by readWithShoulderButtonsPref.collectAsState()
 
         val verticalNavigator by readerPreferences.verticalNavigator.collectAsState()
 
@@ -400,16 +427,6 @@ data object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.readWithVolumeKeysInverted,
                     title = stringResource(MR.strings.pref_read_with_volume_keys_inverted),
                     visible = readWithVolumeKeys,
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readWithShoulderButtonsPref,
-                    title = stringResource(MR.strings.pref_read_with_shoulder_buttons),
-                    subtitle = stringResource(MR.strings.pref_read_with_shoulder_buttons_summary),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readerPreferences.readWithShoulderButtonsInverted,
-                    title = stringResource(MR.strings.pref_read_with_shoulder_buttons_inverted),
-                    visible = readWithShoulderButtons,
                 ),
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = readerPreferences.verticalNavigator,

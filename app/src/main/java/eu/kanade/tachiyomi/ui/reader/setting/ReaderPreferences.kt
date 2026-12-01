@@ -180,11 +180,11 @@ class ReaderPreferences(
         false,
     )
 
-    val readWithShoulderButtons: Preference<Boolean> = preferenceStore.getBoolean("reader_shoulder_buttons", true)
+    val readWithGamepad: Preference<Boolean> = preferenceStore.getBoolean("reader_gamepad", true)
 
-    val readWithShoulderButtonsInverted: Preference<Boolean> = preferenceStore.getBoolean(
-        "reader_shoulder_buttons_inverted",
-        false,
+    fun gamepadAction(button: GamepadButton): Preference<GamepadAction> = preferenceStore.getEnum(
+        "reader_gamepad_${button.name.lowercase()}",
+        button.defaultAction,
     )
 
     val dualScreen: Preference<Boolean> = preferenceStore.getBoolean("reader_dual_screen", true)

@@ -50,14 +50,15 @@ jobs:
           name: mihon-duo-arm64-v8a-${{ github.sha }}
           path: app/build/outputs/apk/release/app-arm64-v8a-release.apk
 
-      # A release per build, so the newest APK is always at /releases/latest, ready to open on the device itself.
+      # A release per build, so the newest APK is always at /releases/latest for the device itself or Obtainium.
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         run: |
+          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           cp app/build/outputs/apk/release/app-arm64-v8a-release.apk mihon-duo.apk
-          gh release create "build-${{ github.run_number }}" mihon-duo.apk \
+          gh release create "$version-duo.${{ github.run_number }}" mihon-duo.apk \
             --target "${{ github.sha }}" \
-            --title "Mihon Duo build ${{ github.run_number }}" \
+            --title "Mihon Duo $version build ${{ github.run_number }}" \
             --notes "Built from ${{ github.sha }}." \
             --latest
         env:
