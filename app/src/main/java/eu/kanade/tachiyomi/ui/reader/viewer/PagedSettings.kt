@@ -18,6 +18,8 @@ data class PagedSettings(
         val imageScaleType: ReaderPreferences.ScaleType,
         val zoomStart: ReaderPreferences.ZoomStartType,
         val cropBorders: Boolean,
+        // How much of each border cropping keeps, in percent.
+        val cropBordersKeep: Int,
         val landscapeZoom: Boolean,
     )
 }

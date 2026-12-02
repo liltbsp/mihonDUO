@@ -64,6 +64,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.reader.DisplayRefreshHost
@@ -98,6 +99,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.LocalPageColorFilter
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.Action
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
@@ -119,6 +121,7 @@ import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -160,16 +163,7 @@ class ReaderActivity : BaseActivity() {
     private val gamepadInput = GamepadInput(
         isEnabled = { viewer != null && settingsViewModel.general.value.gamepadEnabled },
         actionOf = { settingsViewModel.general.value.gamepadActions.getValue(it) },
-        onAction = { action ->
-            when (action) {
-                GamepadAction.NONE -> {}
-                GamepadAction.NEXT_PAGE -> viewer?.moveForward()
-                GamepadAction.PREVIOUS_PAGE -> viewer?.moveBackward()
-                GamepadAction.MENU -> toggleMenu()
-                GamepadAction.NEXT_CHAPTER -> loadNextChapter()
-                GamepadAction.PREVIOUS_CHAPTER -> loadPreviousChapter()
-            }
-        },
+        onAction = ::onGamepadAction,
     )
 
     private var isLoadingViewer by mutableStateOf(false)
@@ -511,6 +505,53 @@ class ReaderActivity : BaseActivity() {
                 )
             }
         }
+    }
+
+    private fun onGamepadAction(action: GamepadAction) {
+        val viewer = viewer ?: return
+        when (action) {
+            GamepadAction.NONE -> {}
+            GamepadAction.NEXT_PAGE -> viewer.moveForward()
+            GamepadAction.PREVIOUS_PAGE -> viewer.moveBackward()
+            GamepadAction.NEXT_SINGLE_PAGE -> (viewer as? PagerViewer)?.moveSinglePage(forward = true)
+                ?: viewer.moveForward()
+            GamepadAction.PREVIOUS_SINGLE_PAGE -> (viewer as? PagerViewer)?.moveSinglePage(forward = false)
+                ?: viewer.moveBackward()
+            GamepadAction.FIRST_PAGE -> moveToPageIndex(0)
+            GamepadAction.LAST_PAGE -> viewModel.state.value.currentChapter?.pages?.lastIndex?.let(::moveToPageIndex)
+            GamepadAction.NEXT_CHAPTER -> loadNextChapter()
+            GamepadAction.PREVIOUS_CHAPTER -> loadPreviousChapter()
+            GamepadAction.MENU -> toggleMenu()
+            GamepadAction.READER_SETTINGS -> viewModel.openSettingsDialog()
+            GamepadAction.READING_MODE -> viewModel.openReadingModeSelectDialog()
+            GamepadAction.PAGE_ACTIONS -> {
+                val state = viewModel.state.value
+                state.currentChapter?.pages?.getOrNull(state.currentPage - 1)?.let(viewModel::openPageDialog)
+            }
+            GamepadAction.TOGGLE_BOOKMARK -> {
+                val bookmarked = !viewModel.state.value.bookmarked
+                viewModel.toggleChapterBookmark()
+                showToggleToast(
+                    stringResource(if (bookmarked) MR.strings.gamepad_bookmarked else MR.strings.gamepad_unbookmarked),
+                )
+            }
+            GamepadAction.TOGGLE_CROP_BORDERS -> {
+                showToggleToast(MR.strings.pref_crop_borders, viewModel.toggleCropBorders())
+            }
+            GamepadAction.TOGGLE_DUAL_SCREEN -> {
+                showToggleToast(MR.strings.pref_dual_screen, readerPreferences.dualScreen.toggle())
+            }
+            GamepadAction.EXIT_READER -> onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    private fun showToggleToast(setting: StringResource, enabled: Boolean) {
+        showToggleToast("${stringResource(setting)}: ${stringResource(if (enabled) MR.strings.on else MR.strings.off)}")
+    }
+
+    private fun showToggleToast(text: String) {
+        menuToggleToast?.cancel()
+        menuToggleToast = toast(text)
     }
 
     // Here rather than in Compose, so the buttons work whatever has focus in the reader.

@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalView
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.setting.GamepadAction
 import eu.kanade.tachiyomi.ui.reader.setting.GamepadButton
+import eu.kanade.tachiyomi.ui.reader.setting.GamepadLayout
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -209,6 +210,7 @@ data object SettingsReaderScreen : SearchableSettings {
 
         val navMode by navModePref.collectAsState()
         val imageScaleType by imageScaleTypePref.collectAsState()
+        val cropBorders by readerPreferences.cropBorders.collectAsState()
         val dualPageSplit by dualPageSplitPref.collectAsState()
         val rotateToFit by rotateToFitPref.collectAsState()
 
@@ -251,6 +253,14 @@ data object SettingsReaderScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.cropBorders,
                     title = stringResource(MR.strings.pref_crop_borders),
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = readerPreferences.cropBordersKeep,
+                    valueRange = 0..100 step 10,
+                    title = stringResource(MR.strings.pref_crop_borders_keep),
+                    subtitle = stringResource(MR.strings.pref_crop_borders_keep_summary),
+                    valueText = { "$it%" },
+                    visible = cropBorders,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.landscapeZoom,
@@ -403,12 +413,28 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_read_with_gamepad),
                     subtitle = stringResource(MR.strings.pref_read_with_gamepad_summary),
                 ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.gamepadLayout,
+                    entries = GamepadLayout.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_gamepad_layout),
+                    visible = readWithGamepad,
+                    onValueChanged = { layout ->
+                        if (layout != GamepadLayout.CUSTOM) {
+                            buttonPrefs.forEach { (button, preference) -> preference.set(layout.actionOf(button)) }
+                        }
+                        true
+                    },
+                ),
             ) + buttonPrefs.map { (button, preference) ->
                 Preference.PreferenceItem.ListPreference(
                     preference = preference,
                     entries = actions,
                     title = button.label,
                     visible = readWithGamepad,
+                    onValueChanged = {
+                        readerPreferences.gamepadLayout.set(GamepadLayout.CUSTOM)
+                        true
+                    },
                 )
             },
         )

@@ -14,7 +14,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ### Added
 - Add dual screen reading for the AYN Thor and other devices with a second display: in the paged reading modes the second display shows the neighbouring page as a two-page spread, and page turns move a whole spread (Settings → Reader → Dual screen)
 - Rename the app to Mihon Duo (`app.mihon.duo`) with an orange, white and cool grey split icon, so it installs next to Mihon
-- Add gamepad controls in the reader with every button mappable to a page, chapter or menu action: by default L1/L2 and D-pad down/left go forward, R1/R2 and D-pad up/right go back, and Start shows the menu (Settings → Reader → Gamepad buttons)
+- Add gamepad controls in the reader with every button mappable to one of 16 actions, from page and chapter turns to bookmarking, page actions and toggling crop borders or the dual screen, and ready-made layouts for holding the device sideways either way or upright (Settings → Reader → Gamepad buttons)
+- Add a slider for how much of each border cropping keeps (Settings → Reader → Paged → Border to keep)
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
   - Support the Fit width, Fit height and Original size scale types and the zoom start position ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3801](https://github.com/mihonapp/mihon/pull/3801))

@@ -2,11 +2,14 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageErrorView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
+import eu.kanade.tachiyomi.ui.reader.viewer.findCropRegion
 import eu.kanade.tachiyomi.ui.reader.viewer.processPagedImage
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +21,7 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
+import okio.BufferedSource
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 
@@ -144,8 +148,9 @@ class PagerPageHolder(
 
         try {
             val buffer = withContext(Dispatchers.IO) { streamFn().use { Buffer().readFrom(it) } }
-            // Splitting, merging and sampling the background decode the image, which is CPU work
-            val (source, isAnimated, background) = withContext(Dispatchers.Default) {
+            val pageSettings = viewer.paged.page
+            // Splitting, merging, sampling the background and finding borders decode the image, which is CPU work
+            val (source, isAnimated, background, cropRegion) = withContext(Dispatchers.Default) {
                 val source = viewer.simplePaged.processPagedImage(item, buffer, viewer is L2RPagerViewer) {
                     viewer.onPageSplit(item, it)
                 }
@@ -155,7 +160,15 @@ class PagerPageHolder(
                 } else {
                     null
                 }
-                Triple(source, isAnimated, background)
+                val cropRegion = if (!isAnimated && pageSettings.cropBorders && pageSettings.cropBordersKeep > 0) {
+                    // On failure the image view crops by itself instead, keeping no border.
+                    runCatching { findCropRegion(source, pageSettings.cropBordersKeep / 100f) ?: NO_CROP }
+                        .onFailure { logcat(LogPriority.ERROR, it) { "Couldn't find the page's borders" } }
+                        .getOrNull()
+                } else {
+                    null
+                }
+                Processed(source, isAnimated, background, cropRegion)
             }
             withContext(Dispatchers.Main) {
                 setImage(
@@ -163,10 +176,11 @@ class PagerPageHolder(
                     isAnimated,
                     Config(
                         zoomDuration = viewer.general.doubleTapAnimDuration,
-                        minimumScaleType = viewer.paged.page.imageScaleType.value,
-                        cropBorders = viewer.paged.page.cropBorders,
+                        minimumScaleType = pageSettings.imageScaleType.value,
+                        cropBorders = pageSettings.cropBorders && cropRegion == null,
+                        cropRegion = cropRegion?.takeIf { it !== NO_CROP },
                         zoomStartPosition = viewer.imageZoomType,
-                        landscapeZoom = viewer.paged.page.landscapeZoom,
+                        landscapeZoom = pageSettings.landscapeZoom,
                     ),
                 )
                 if (!isAnimated) {
@@ -181,6 +195,13 @@ class PagerPageHolder(
             }
         }
     }
+
+    private data class Processed(
+        val source: BufferedSource,
+        val isAnimated: Boolean,
+        val background: Drawable?,
+        val cropRegion: Rect?,
+    )
 
     /**
      * Called when the page has an error.
@@ -232,3 +253,6 @@ class PagerPageHolder(
         errorLayout = null
     }
 }
+
+// Borders found but none to crop, so the image view mustn't crop either.
+private val NO_CROP = Rect()

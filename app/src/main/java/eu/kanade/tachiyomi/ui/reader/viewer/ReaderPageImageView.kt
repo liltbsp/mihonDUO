@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PointF
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.BitmapDrawable
@@ -328,7 +329,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
                 isVisible = true
             }
             is BufferedSource -> {
-                setImage(ImageSource.inputStream(data.inputStream()))
+                val source = ImageSource.inputStream(data.inputStream())
+                setImage(config.cropRegion?.let(source::region) ?: source)
                 isVisible = true
             }
             else -> {
@@ -465,6 +467,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val zoomDuration: Int,
         val minimumScaleType: Int = SCALE_TYPE_CENTER_INSIDE,
         val cropBorders: Boolean = false,
+        // A part of the image to show instead of all of it, for cropping that keeps some of the borders.
+        val cropRegion: Rect? = null,
         val zoomStartPosition: ZoomStartPosition = ZoomStartPosition.CENTER,
         val landscapeZoom: Boolean = false,
     )

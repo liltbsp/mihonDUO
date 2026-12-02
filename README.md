@@ -24,8 +24,13 @@ Mihon Duo is a fork of [Mihon](https://github.com/mihonapp/mihon) with everythin
   screen to move a single page and fix spreads that are paired one page off.
 - **It follows how you hold it.** The bottom screen's page rotates to stay upright. Flip the device the other way and
   the pages swap sides to keep the book order.
-- **Every gamepad button is mappable.** L1, L2, R1, R2, the D-pad, A/B/X/Y, Start, Select, L3 and R3 can each be set to
-  next page, previous page, next chapter, previous chapter, show/hide menu, or nothing. Analog triggers work too.
+- **Every gamepad button is mappable.** L1, L2, R1, R2, the D-pad, A/B/X/Y, Start, Select, L3 and R3 can each do one of
+  16 things: turn a page or a spread, move a single page to re-pair spreads, jump to the first or last page, change
+  chapter, show the menu, open the reader settings or reading modes, open the page actions (save, share, set as cover),
+  bookmark the chapter, turn crop borders or the dual screen on or off, or leave the reader. Ready-made layouts set
+  them all at once for holding the Thor sideways either way or upright. Analog triggers work too.
+- **Adjustable border cropping.** With crop borders on, a slider sets how much of each border to keep, from none to
+  all of it.
 - **Installs alongside Mihon.** It has its own app ID (`app.mihon.duo`), name and icon, so it can sit next to regular
   Mihon.
 
@@ -48,7 +53,8 @@ Data and storage, use Create backup in Mihon, then use Restore backup in Mihon D
 | --- | --- |
 | Reader → Default rotation | **Portrait**. Or **Reverse portrait** to lock it with the top screen on the left. |
 | Reader → Dual screen | On (default) |
-| Reader → Gamepad buttons | Change any button you like |
+| Reader → Gamepad buttons | Pick a button layout, then change any button you like |
+| Reader → Crop borders, Border to keep | How much of each page's border is left (also in the reader's settings sheet) |
 | Reader → Override forced landscape | On, if you keep the Thor's forced landscape on for everything else. Needs Shizuku. |
 | Advanced → Use high quality renderer | **Off** (default). The dual screen only works with the standard reader. |
 
@@ -68,6 +74,7 @@ use only the top screen, but the gamepad buttons still scroll them.
 | Next page | L1, L2, D-pad right, D-pad down |
 | Previous page | R1, R2, D-pad left, D-pad up |
 | Show/hide menu | Start |
+| Reader settings | Select |
 | Nothing (keeps its normal job, e.g. B is Back) | everything else |
 
 The D-pad doesn't rotate with the screen, so each D-pad entry in the settings also says which way it points when you

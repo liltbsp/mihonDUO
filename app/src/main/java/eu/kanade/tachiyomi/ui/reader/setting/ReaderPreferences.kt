@@ -92,6 +92,11 @@ class ReaderPreferences(
 
     val cropBorders: Preference<Boolean> = preferenceStore.getBoolean("crop_borders", false)
 
+    /**
+     * How much of each border cropping keeps, in percent: none at 0, all of it at 100.
+     */
+    val cropBordersKeep: Preference<Int> = preferenceStore.getInt("crop_borders_keep", 0)
+
     val navigateToPan: Preference<Boolean> = preferenceStore.getBoolean("navigate_pan", true)
 
     val landscapeZoom: Preference<Boolean> = preferenceStore.getBoolean("landscape_zoom", true)
@@ -181,6 +186,14 @@ class ReaderPreferences(
     )
 
     val readWithGamepad: Preference<Boolean> = preferenceStore.getBoolean("reader_gamepad", true)
+
+    /**
+     * The layout last picked for the gamepad buttons, which mappings changed one by one turn to custom.
+     */
+    val gamepadLayout: Preference<GamepadLayout> = preferenceStore.getEnum(
+        "reader_gamepad_layout",
+        GamepadLayout.TOP_SCREEN_LEFT,
+    )
 
     private val gamepadActions = GamepadButton.entries.associateWith { button ->
         preferenceStore.getEnum("reader_gamepad_${button.name.lowercase()}", button.defaultAction)

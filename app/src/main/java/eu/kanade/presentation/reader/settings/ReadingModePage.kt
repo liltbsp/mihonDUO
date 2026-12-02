@@ -99,10 +99,24 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         }
     }
 
+    val cropBorders by viewModel.preferences.cropBorders.collectAsState()
     CheckboxItem(
         label = stringResource(MR.strings.pref_crop_borders),
         pref = viewModel.preferences.cropBorders,
     )
+
+    if (cropBorders) {
+        val cropBordersKeep by viewModel.preferences.cropBordersKeep.collectAsState()
+        // In tenths, so the slider moves in steps of 10%.
+        SliderItem(
+            value = cropBordersKeep / 10,
+            valueRange = 0..10,
+            label = stringResource(MR.strings.pref_crop_borders_keep),
+            valueString = "$cropBordersKeep%",
+            onChange = { viewModel.preferences.cropBordersKeep.set(it * 10) },
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
 
     CheckboxItem(
         label = stringResource(MR.strings.pref_landscape_zoom),

@@ -275,6 +275,15 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         get() = if (isDualScreen) 2 else 1
 
     /**
+     * Moves a single page in reading order, even when a second display makes page turns move a spread, so the
+     * spreads can be paired the other way.
+     */
+    fun moveSinglePage(forward: Boolean) {
+        val target = pager.currentItem + if (forward != isReversed) 1 else -1
+        if (target in 0..<adapter.count) pager.setCurrentItem(target, general.usePageTransitions)
+    }
+
+    /**
      * Shows the item next to the current one on the second display, remade when [reload].
      */
     private fun updateDualScreen(reload: Boolean = false) {
