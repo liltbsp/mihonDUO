@@ -7,5 +7,9 @@ interface IShellInterface {
 
     void putSystemSetting(String name, String value) = 3;
 
+    String overrideSystemSetting(String name, String value, IBinder client) = 4;
+
+    void restoreSystemSetting(String name, String fallback) = 5;
+
     void destroy() = 16777114;
 }

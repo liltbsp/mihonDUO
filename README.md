@@ -60,9 +60,11 @@ Data and storage, use Create backup in Mihon, then use Restore backup in Mihon D
 
 **Forced landscape:** the Thor's forced landscape makes the system hold every app in landscape, so the reader can't
 turn to portrait by itself. With **Override forced landscape** on, the reader switches forced landscape off while you
-read and turns it back on when you leave. Android only lets this setting be changed by the system, so it goes through
-[Shizuku](https://shizuku.rikka.app/): install it, start it (wireless debugging works without a computer, but it has to
-be started again after each reboot), and allow Mihon Duo when it asks.
+read and turns it back on when you leave, even if Mihon Duo is closed or killed from recents while the reader is open.
+Android only lets this setting be changed by the system, so it goes through [Shizuku](https://shizuku.rikka.app/):
+install it, start it (wireless debugging works without a computer, but it has to be started again after each reboot),
+and allow Mihon Duo when it asks. If Shizuku stops while you read, Mihon Duo can't turn forced landscape back on and
+says so; start Shizuku again and open Mihon Duo, and it puts it back.
 
 The dual screen works in the paged reading modes (right to left, left to right, vertical). Webtoon and long-strip modes
 use only the top screen, but the gamepad buttons still scroll them.

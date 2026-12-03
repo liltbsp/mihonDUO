@@ -433,7 +433,11 @@ class ReaderActivity : BaseActivity() {
 
     override fun onStop() {
         // Turning forced landscape off rotates and so recreates the reader, which mustn't turn it back on.
-        if (!isChangingConfigurations) ForceLandscapeOverride.stop(this, readerPreferences)
+        if (!isChangingConfigurations) {
+            ForceLandscapeOverride.stop(this, readerPreferences) {
+                toast(MR.strings.override_force_landscape_left_off)
+            }
+        }
         super.onStop()
     }
 

@@ -151,7 +151,48 @@ class ShellInterface : IShellInterface.Stub() {
         return process.inputStream.bufferedReader().use { it.readText() }.also { process.waitFor() }
     }
 
+    // Settings changed by overrideSystemSetting, with the values to put back. This process outlives the app's for a
+    // moment, so it puts them back itself when the app dies before it could.
+    private val heldSettings = mutableMapOf<String, String>()
+    private val clients = mutableSetOf<IBinder>()
+
+    override fun overrideSystemSetting(name: String, value: String, client: IBinder): String {
+        synchronized(heldSettings) {
+            if (clients.add(client)) {
+                runCatching {
+                    client.linkToDeath({ restoreHeldSettings(client) }, 0)
+                }.onFailure {
+                    // Already dead
+                    clients.remove(client)
+                    return ""
+                }
+            }
+            val current = getSystemSetting(name)
+            // A setting that was never set has nothing to put back.
+            if (current == value || current == UNSET_SETTING) return ""
+            heldSettings.getOrPut(name) { current }
+            putSystemSetting(name, value)
+            return current
+        }
+    }
+
+    override fun restoreSystemSetting(name: String, fallback: String) {
+        synchronized(heldSettings) {
+            val value = heldSettings.remove(name) ?: fallback
+            if (value.isNotEmpty() && value != UNSET_SETTING) putSystemSetting(name, value)
+        }
+    }
+
+    private fun restoreHeldSettings(deadClient: IBinder? = null) {
+        synchronized(heldSettings) {
+            deadClient?.let(clients::remove)
+            heldSettings.forEach { (name, value) -> runCatching { putSystemSetting(name, value) } }
+            heldSettings.clear()
+        }
+    }
+
     override fun destroy() {
+        restoreHeldSettings()
         exitProcess(0)
     }
 }
@@ -159,3 +200,6 @@ class ShellInterface : IShellInterface.Stub() {
 // Constant hidden from the SDK
 // https://cs.android.com/android/platform/superproject/main/+/512046e84bcc51cc241bc6599f83ab345e93ab12:frameworks/base/core/java/android/content/pm/PackageManager.java;l=1682-1689
 private const val REPLACE_EXISTING_INSTALL_FLAG = 0x00000002
+
+// What the settings command prints for a setting that was never set
+private const val UNSET_SETTING = "null"

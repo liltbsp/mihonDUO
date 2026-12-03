@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.os.Binder
 import android.os.IBinder
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -11,16 +12,21 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.app.shizuku.IShellInterface
 import mihon.app.shizuku.ShellInterface
 import rikka.shizuku.Shizuku
 import tachiyomi.core.common.util.system.logcat
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -34,12 +40,19 @@ object ForceLandscapeOverride {
     private const val SETTING = "force_landscape"
     private const val SHIZUKU_PERMISSION_REQUEST_CODE = 14046
     private val CONNECT_TIMEOUT = 5.seconds
+    private val BINDER_TIMEOUT = 3.seconds
 
-    // One at a time, so leaving and coming back to the reader apply in order.
     @OptIn(ExperimentalCoroutinesApi::class)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
+    // One change at a time, even across waiting for the shell, so leaving and coming back to the reader apply in
+    // order. Fair, so in the order they were asked for.
+    private val changes = Mutex()
+
     private val shell = MutableStateFlow<IShellInterface?>(null)
+
+    // Lets the shell know when this process dies, so it puts forced landscape back itself.
+    private val client = Binder()
 
     private var isBound = false
 
@@ -88,36 +101,62 @@ object ForceLandscapeOverride {
         }
         bind(context)
         scope.launch {
-            val shell = connectedShell() ?: return@launch
-            runCatching {
-                val current = shell.getSystemSetting(SETTING)
-                // Kept in preferences rather than memory, so it's still put back after the reader is killed.
-                if (preferences.savedForceLandscape.get().isEmpty()) {
-                    preferences.savedForceLandscape.set(current)
-                }
-                if (current != OFF && current != UNSET) shell.putSystemSetting(SETTING, OFF)
-            }
-                .onFailure { logcat(LogPriority.ERROR, it) { "Couldn't turn forced landscape off" } }
+            changes.withLock { turnOff(preferences) }
         }
     }
 
+    private suspend fun turnOff(preferences: ReaderPreferences) {
+        val shell = connectedShell() ?: return
+        runCatching {
+            // Empty when it was already off, so there's nothing to put back.
+            val previous = shell.overrideSystemSetting(SETTING, OFF, client)
+            // Kept in preferences too, so it's put back even if both this process and the shell's were killed.
+            if (previous.isNotEmpty()) preferences.savedForceLandscape.set(previous)
+        }
+            .onFailure { logcat(LogPriority.ERROR, it) { "Couldn't turn forced landscape off" } }
+    }
+
     /**
-     * Puts forced landscape back as it was before [start].
+     * Puts forced landscape back as it was before [start], or calls [onShizukuUnavailable] when it's still off and
+     * Shizuku isn't running to turn it back on.
      */
-    fun stop(context: Context, preferences: ReaderPreferences) {
+    fun stop(context: Context, preferences: ReaderPreferences, onShizukuUnavailable: () -> Unit) {
         // A start still waiting on Shizuku saves its value later, and runs before this.
         if (!preferences.overrideForceLandscape.get() && preferences.savedForceLandscape.get().isEmpty()) return
-        if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) return
+        if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+            if (preferences.savedForceLandscape.get().isNotEmpty()) onShizukuUnavailable()
+            return
+        }
         bind(context)
         scope.launch {
-            val saved = preferences.savedForceLandscape.get()
-            if (saved.isEmpty()) return@launch
-            val shell = connectedShell() ?: return@launch
-            runCatching {
-                if (saved != UNSET) shell.putSystemSetting(SETTING, saved)
-                preferences.savedForceLandscape.set("")
+            changes.withLock { putBack(preferences) }
+        }
+    }
+
+    private suspend fun putBack(preferences: ReaderPreferences) {
+        val saved = preferences.savedForceLandscape.get()
+        if (saved.isEmpty()) return
+        val shell = connectedShell() ?: return
+        runCatching {
+            shell.restoreSystemSetting(SETTING, saved)
+            preferences.savedForceLandscape.set("")
+        }
+            .onFailure { logcat(LogPriority.ERROR, it) { "Couldn't put forced landscape back" } }
+    }
+
+    /**
+     * Puts forced landscape back if the reader left it off, like when it was killed while open. For screens other
+     * than the reader.
+     */
+    fun restoreLeftOver(context: Context, preferences: ReaderPreferences, onShizukuUnavailable: () -> Unit) {
+        if (preferences.savedForceLandscape.get().isEmpty()) return
+        val appContext = context.applicationContext
+        scope.launch {
+            // Shizuku's binder arrives a moment after the app starts.
+            withTimeoutOrNull(BINDER_TIMEOUT) {
+                while (!Shizuku.pingBinder()) delay(100.milliseconds)
             }
-                .onFailure { logcat(LogPriority.ERROR, it) { "Couldn't put forced landscape back" } }
+            withContext(Dispatchers.Main) { stop(appContext, preferences, onShizukuUnavailable) }
         }
     }
 
@@ -129,7 +168,7 @@ object ForceLandscapeOverride {
             .processNameSuffix("reader_shell")
             .debuggable(BuildConfig.DEBUG)
             .daemon(false)
-            .version(3)
+            .version(4)
         Shizuku.bindUserService(args, connection)
     }
 
@@ -142,7 +181,4 @@ object ForceLandscapeOverride {
     }
 
     private const val OFF = "0"
-
-    // What the settings command prints for a setting that was never set.
-    private const val UNSET = "null"
 }

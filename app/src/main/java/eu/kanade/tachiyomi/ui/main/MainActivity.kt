@@ -88,9 +88,12 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.reader.ForceLandscapeOverride
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.CancellationException
@@ -173,6 +176,8 @@ class MainActivity : BaseActivity() {
     @Inject private lateinit var getIncognitoState: GetIncognitoState
 
     @Inject private lateinit var extensionManager: ExtensionManager
+
+    @Inject private lateinit var readerPreferences: ReaderPreferences
 
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
@@ -373,6 +378,14 @@ class MainActivity : BaseActivity() {
 
         if (isLaunch && libraryPreferences.autoClearChapterCache.get()) {
             lifecycleScope.launch { chapterCache.clear() }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Puts the AYN Thor's forced landscape back if the reader couldn't, like when it was killed while open.
+        ForceLandscapeOverride.restoreLeftOver(this, readerPreferences) {
+            toast(MR.strings.override_force_landscape_left_off)
         }
     }
 

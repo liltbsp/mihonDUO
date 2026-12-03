@@ -479,6 +479,7 @@
     <string name="pref_override_force_landscape">Override forced landscape</string>
     <string name="pref_override_force_landscape_summary">Turns the AYN Thor\'s forced landscape off while you read, so the reader can rotate. Needs Shizuku</string>
     <string name="override_force_landscape_shizuku_unavailable">Start Shizuku so Mihon Duo can override forced landscape</string>
+    <string name="override_force_landscape_left_off">Forced landscape is still off. Start Shizuku and open Mihon Duo to turn it back on</string>
     <string name="pref_dual_screen_summary">On a second display, like the AYN Thor\'s bottom screen, show the page after the current one. Paged reading modes only</string>
     <string name="pref_read_with_tapping_inverted">Invert tap zones</string>
     <string name="tapping_inverted_none">None</string>
