@@ -399,7 +399,7 @@ data object SettingsReaderScreen : SearchableSettings {
     }
 
     @Composable
-    private fun getGamepadGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
+    internal fun getGamepadGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val readWithGamepadPref = readerPreferences.readWithGamepad
         val readWithGamepad by readWithGamepadPref.collectAsState()
         val buttonPrefs = remember { GamepadButton.entries.associateWith(readerPreferences::gamepadAction) }

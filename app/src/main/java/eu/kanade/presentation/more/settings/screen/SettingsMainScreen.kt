@@ -43,6 +43,7 @@ import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Palette
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
+import mihon.icons.materialsymbols.rounded.SportsEsports
 import mihon.icons.materialsymbols.rounded.Storage
 import mihon.icons.materialsymbols.rounded.Sync
 import mihon.presentation.core.util.isTabletUi
@@ -191,6 +192,12 @@ data object SettingsMainScreen : NavKey {
             subtitleRes = MR.strings.pref_reader_summary,
             icon = MaterialSymbols.AutoMirroredRounded.ChromeReaderMode,
             screen = SettingsReaderScreen,
+        ),
+        Item(
+            titleRes = MR.strings.pref_category_gamepad,
+            subtitleRes = MR.strings.pref_gamepad_summary,
+            icon = MaterialSymbols.Rounded.SportsEsports,
+            screen = SettingsGamepadScreen,
         ),
         Item(
             titleRes = MR.strings.pref_category_downloads,

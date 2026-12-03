@@ -53,7 +53,7 @@ Data and storage, use Create backup in Mihon, then use Restore backup in Mihon D
 | --- | --- |
 | Reader → Default rotation | **Portrait**. Or **Reverse portrait** to lock it with the top screen on the left. |
 | Reader → Dual screen | On (default) |
-| Reader → Gamepad buttons | Pick a button layout, then change any button you like |
+| Gamepad buttons (also at the bottom of Reader) | Pick a button layout, then change any button you like |
 | Reader → Crop borders, Border to keep | How much of each page's border is left (also in the reader's settings sheet) |
 | Reader → Override forced landscape | On, if you keep the Thor's forced landscape on for everything else. Needs Shizuku. |
 | Advanced → Use high quality renderer | **Off** (default). The dual screen only works with the standard reader. |

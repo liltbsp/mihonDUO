@@ -7,6 +7,7 @@ import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDownloadScreen
+import eu.kanade.presentation.more.settings.screen.SettingsGamepadScreen
 import eu.kanade.presentation.more.settings.screen.SettingsLibraryScreen
 import eu.kanade.presentation.more.settings.screen.SettingsMainScreen
 import eu.kanade.presentation.more.settings.screen.SettingsReaderScreen
@@ -196,6 +197,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SettingsDownloadScreen> {
         SettingsDownloadScreen.Content()
+    }
+    entry<SettingsGamepadScreen> {
+        SettingsGamepadScreen.Content()
     }
     entry<SettingsLibraryScreen> {
         SettingsLibraryScreen.Content()

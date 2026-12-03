@@ -449,6 +449,7 @@
     <string name="pref_read_with_volume_keys">Volume keys</string>
     <string name="pref_read_with_volume_keys_inverted">Invert volume keys</string>
     <string name="pref_category_gamepad">Gamepad buttons</string>
+    <string name="pref_gamepad_summary">Button layout, what each button does in the reader</string>
     <string name="pref_read_with_gamepad">Use gamepad buttons</string>
     <string name="pref_read_with_gamepad_summary">Turn pages and more with the buttons below. Ones set to nothing keep their usual job</string>
     <string name="gamepad_action_none">Nothing</string>
